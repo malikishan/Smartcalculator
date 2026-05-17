@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Calculator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f0f1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    background: #1a1a2e;
+    border-radius: 24px;
+    width: 380px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: #0f0f1a;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 9px 0;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #888;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: #4f46e5;
+    color: #fff;
+  }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* DISPLAY */
+  .display {
+    background: #0f0f1a;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    text-align: right;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .display .expr {
+    font-size: 13px;
+    color: #555;
+    min-height: 20px;
+    word-break: break-all;
+    font-family: 'Courier New', monospace;
+  }
+
+  .display .num {
+    font-size: 36px;
+    font-weight: 300;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+  }
+
+  /* CALC BUTTONS */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 18px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.1s;
+    user-select: none;
+  }
+
+  .btn:active { transform: scale(0.93); opacity: 0.8; }
+
+  .btn-num {
+    background: #252540;
+    color: #e0e0ff;
+  }
+
+  .btn-fn {
+    background: #2a2a45;
+    color: #9090cc;
+    font-size: 15px;
+  }
+
+  .btn-op {
+    background: #3b3b6b;
+    color: #a0a0ff;
+    font-size: 20px;
+  }
+
+  .btn-eq {
+    background: #4f46e5;
+    color: #fff;
+    font-size: 22px;
+  }
+
+  .btn-zero { grid-column: span 2; }
+
+  /* CONVERTER */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .conv-group {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: #0f0f1a;
+    border: 1px solid #2a2a45;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 20px;
+    color: #fff;
+    outline: none;
+    font-family: 'Courier New', monospace;
+    transition: border-color 0.2s;
+  }
+
+  input[type="number"]:focus { border-color: #4f46e5; }
+
+  select {
+    width: 100%;
+    background: #0f0f1a;
+    border: 1px solid #2a2a45;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #ccc;
+    outline: none;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .swap-row {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .swap-btn {
+    background: #2a2a45;
+    border: none;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    color: #8888cc;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swap-btn:hover { background: #4f46e5; color: #fff; }
+  .swap-btn:active { transform: rotate(180deg); }
+
+  .result-box {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  .result-box .res-val {
+    font-size: 28px;
+    font-weight: 600;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+  }
+
+  .result-box .res-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .rate-note {
+    text-align: center;
+    font-size: 11px;
+    color: #444;
+    margin-top: 10px;
+  }
+
+  /* Hide number input arrows */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calc')">🧮 Calc</button>
+    <button class="tab-btn" onclick="switchTab('currency')">💱 Currency</button>
+    <button class="tab-btn" onclick="switchTab('unit')">📐 Units</button>
+  </div>
+
+  <!-- CALCULATOR PANEL -->
+  <div class="panel active" id="panel-calc">
+    <div class="display">
+      <div class="expr" id="expr-display"></div>
+      <div class="num" id="main-display">0</div>
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn btn-fn" onclick="pressAC()">AC</button>
+      <button class="btn btn-fn" onclick="pressSign()">+/−</button>
+      <button class="btn btn-fn" onclick="pressPercent()">%</button>
+      <button class="btn btn-op" onclick="pressOp('÷')">÷</button>
+
+      <button class="btn btn-num" onclick="pressNum('7')">7</button>
+      <button class="btn btn-num" onclick="pressNum('8')">8</button>
+      <button class="btn btn-num" onclick="pressNum('9')">9</button>
+      <button class="btn btn-op" onclick="pressOp('×')">×</button>
+
+      <button class="btn btn-num" onclick="pressNum('4')">4</button>
+      <button class="btn btn-num" onclick="pressNum('5')">5</button>
+      <button class="btn btn-num" onclick="pressNum('6')">6</button>
+      <button class="btn btn-op" onclick="pressOp('−')">−</button>
+
+      <button class="btn btn-num" onclick="pressNum('1')">1</button>
+      <button class="btn btn-num" onclick="pressNum('2')">2</button>
+      <button class="btn btn-num" onclick="pressNum('3')">3</button>
+      <button class="btn btn-op" onclick="pressOp('+')">+</button>
+
+      <button class="btn btn-num btn-zero" onclick="pressNum('0')">0</button>
+      <button class="btn btn-num" onclick="pressDot()">.</button>
+      <button class="btn btn-eq" onclick="pressEqual()">=</button>
+    </div>
+  </div>
+
+  <!-- CURRENCY PANEL -->
+  <div class="panel" id="panel-currency">
+    <div class="section-title">Currency Converter</div>
+
+    <div class="conv-group">
+      <label>AMOUNT</label>
+      <input type="number" id="c-amount" value="1" oninput="convertCurr()">
+    </div>
+
+    <div class="conv-group">
+      <label>FROM</label>
+      <select id="c-from" onchange="convertCurr()">
+        <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+        <option value="USD">🇺🇸 US Dollar (USD)</option>
+        <option value="EUR">🇪🇺 Euro (EUR)</option>
+        <option value="GBP">🇬🇧 British Pound (GBP)</option>
+        <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+        <option value="AED">🇦🇪 UAE Dirham (AED)</option>
+        <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+        <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+        <option value="SGD">🇸🇬 Singapore Dollar (SGD)</option>
+        <option value="CNY">🇨🇳 Chinese Yuan (CNY)</option>
+      </select>
+    </div>
+
+    <div class="swap-row">
+      <button class="swap-btn" onclick="swapCurr()" title="Swap">⇅</button>
+    </div>
+
+    <div class="conv-group">
+      <label>TO</label>
+      <select id="c-to" onchange="convertCurr()">
+        <option value="USD">🇺🇸 US Dollar (USD)</option>
+        <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+        <option value="EUR">🇪🇺 Euro (EUR)</option>
+        <option value="GBP">🇬🇧 British Pound (GBP)</option>
+        <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+        <option value="AED">🇦🇪 UAE Dirham (AED)</option>
+        <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+        <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+        <option value="SGD">🇸🇬 Singapore Dollar (SGD)</option>
+        <option value="CNY">🇨🇳 Chinese Yuan (CNY)</option>
+      </select>
+    </div>
+
+    <div class="result-box" id="c-result-box">
+      <div class="res-val" id="c-res-val">0.012</div>
+      <div class="res-label" id="c-res-label">1 INR = 0.012 USD</div>
+    </div>
+    <div class="rate-note">Approximate rates · May 2026</div>
+  </div>
+
+  <!-- UNIT PANEL -->
+  <div class="panel" id="panel-unit">
+    <div class="section-title">Unit Converter</div>
+
+    <div class="conv-group">
+      <label>CATEGORY</label>
+      <select id="u-category" onchange="buildUnitSelects(); convertUnit()">
+        <option value="length">📏 Length</option>
+        <option value="weight">⚖️ Weight / Mass</option>
+        <option value="temp">🌡️ Temperature</option>
+        <option value="area">⬜ Area</option>
+        <option value="volume">🧪 Volume</option>
+        <option value="speed">🚀 Speed</option>
+        <option value="time">⏱️ Time</option>
+        <option value="data">💾 Data Storage</option>
+      </select>
+    </div>
+
+    <div class="conv-group">
+      <label>AMOUNT</label>
+      <input type="number" id="u-amount" value="1" oninput="convertUnit()">
+    </div>
+
+    <div class="conv-group">
+      <label>FROM</label>
+      <select id="u-from" onchange="convertUnit()"></select>
+    </div>
+
+    <div class="swap-row">
+      <button class="swap-btn" onclick="swapUnit()" title="Swap">⇅</button>
+    </div>
+
+    <div class="conv-group">
+      <label>TO</label>
+      <select id="u-to" onchange="convertUnit()"></select>
+    </div>
+
+    <div class="result-box" id="u-result-box">
+      <div class="res-val" id="u-res-val">—</div>
+      <div class="res-label" id="u-res-label">Select units</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── TABS ───────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ─── CALCULATOR ─────────────────────────────────────────
+var cDisplay = '0';
+var cExpr = '';
+var cOperand1 = null;
+var cOperator = null;
+var cWaitingForOperand2 = false;
+
+function updateCalcDisplay() {
+  var d = document.getElementById('main-display');
+  var e = document.getElementById('expr-display');
+  var text = cDisplay;
+  if (text.length > 12) {
+    var num = parseFloat(text);
+    text = isNaN(num) ? text : num.toPrecision(8);
+  }
+  d.textContent = text;
+  e.textContent = cExpr;
+}
+
+function pressNum(n) {
+  if (cWaitingForOperand2) {
+    cDisplay = n;
+    cWaitingForOperand2 = false;
+  } else {
+    cDisplay = cDisplay === '0' ? n : cDisplay + n;
+  }
+  updateCalcDisplay();
+}
+
+function pressDot() {
+  if (cWaitingForOperand2) { cDisplay = '0.'; cWaitingForOperand2 = false; updateCalcDisplay(); return; }
+  if (!cDisplay.includes('.')) { cDisplay += '.'; updateCalcDisplay(); }
+}
+
+function pressOp(op) {
+  var val = parseFloat(cDisplay);
+  if (cOperand1 !== null && !cWaitingForOperand2) {
+    var res = calculate(cOperand1, val, cOperator);
+    cDisplay = formatResult(res);
+    cOperand1 = res;
+  } else {
+    cOperand1 = val;
+  }
+  cOperator = op;
+  cWaitingForOperand2 = true;
+  cExpr = cOperand1 + ' ' + op;
+  updateCalcDisplay();
+}
+
+function pressEqual() {
+  if (cOperand1 === null || cOperator === null) return;
+  var val2 = parseFloat(cDisplay);
+  cExpr = cOperand1 + ' ' + cOperator + ' ' + val2 + ' =';
+  var res = calculate(cOperand1, val2, cOperator);
+  cDisplay = formatResult(res);
+  cOperand1 = null;
+  cOperator = null;
+  cWaitingForOperand2 = false;
+  updateCalcDisplay();
+}
+
+function calculate(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '−') return a - b;
+  if (op === '×') return a * b;
+  if (op === '÷') return b === 0 ? 'Error' : a / b;
+  return b;
+}
+
+function formatResult(r) {
+  if (r === 'Error') return 'Error';
+  var s = parseFloat(r.toPrecision(10)).toString();
+  return s;
+}
+
+function pressAC() {
+  cDisplay = '0'; cExpr = ''; cOperand1 = null; cOperator = null; cWaitingForOperand2 = false;
+  updateCalcDisplay();
+}
+
+function pressSign() {
+  if (cDisplay === '0' || cDisplay === 'Error') return;
+  cDisplay = cDisplay.startsWith('-') ? cDisplay.slice(1) : '-' + cDisplay;
+  updateCalcDisplay();
+}
+
+function pressPercent() {
+  var v = parseFloat(cDisplay);
+  if (!isNaN(v)) { cDisplay = (v / 100).toString(); updateCalcDisplay(); }
+}
+
+// keyboard support
+document.addEventListener('keydown', function(e) {
+  if (!document.getElementById('panel-calc').classList.contains('active')) return;
+  if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+  else if (e.key === '.') pressDot();
+  else if (e.key === '+') pressOp('+');
+  else if (e.key === '-') pressOp('−');
+  else if (e.key === '*') pressOp('×');
+  else if (e.key === '/') { e.preventDefault(); pressOp('÷'); }
+  else if (e.key === 'Enter' || e.key === '=') pressEqual();
+  else if (e.key === 'Backspace') {
+    if (cDisplay.length > 1 && cDisplay !== 'Error') { cDisplay = cDisplay.slice(0,-1); }
+    else { cDisplay = '0'; }
+    updateCalcDisplay();
+  }
+  else if (e.key === 'Escape') pressAC();
+});
+
+// ─── CURRENCY ───────────────────────────────────────────
+var RATES = {
+  INR: 83.5, USD: 1, EUR: 0.925, GBP: 0.787,
+  JPY: 149.5, AED: 3.67, CAD: 1.36,
+  AUD: 1.53, SGD: 1.34, CNY: 7.24
+};
+
+function convertCurr() {
+  var amount = parseFloat(document.getElementById('c-amount').value);
+  var from = document.getElementById('c-from').value;
+  var to = document.getElementById('c-to').value;
+  if (isNaN(amount)) { document.getElementById('c-res-val').textContent = '—'; return; }
+  var inUSD = amount / RATES[from];
+  var result = inUSD * RATES[to];
+  var rate = RATES[to] / RATES[from];
+  var formatted = result.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+  document.getElementById('c-res-val').textContent = formatted + ' ' + to;
+  document.getElementById('c-res-label').textContent = '1 ' + from + ' = ' + rate.toFixed(4) + ' ' + to;
+}
+
+function swapCurr() {
+  var f = document.getElementById('c-from');
+  var t = document.getElementById('c-to');
+  var tmp = f.value; f.value = t.value; t.value = tmp;
+  convertCurr();
+}
+
+// ─── UNITS ──────────────────────────────────────────────
+var UNIT_DATA = {
+  length: {
+    units: ['Meter (m)','Kilometer (km)','Centimeter (cm)','Millimeter (mm)',
+            'Mile','Yard','Foot (ft)','Inch (in)','Nautical Mile'],
+    toBase: [1, 1000, 0.01, 0.001, 1609.344, 0.9144, 0.3048, 0.0254, 1852]
+  },
+  weight: {
+    units: ['Kilogram (kg)','Gram (g)','Pound (lb)','Ounce (oz)','Tonne (t)','Milligram (mg)'],
+    toBase: [1, 0.001, 0.453592, 0.0283495, 1000, 0.000001]
+  },
+  temp: {
+    units: ['Celsius (°C)','Fahrenheit (°F)','Kelvin (K)'],
+    toBase: null
+  },
+  area: {
+    units: ['Square Meter (m²)','Square Kilometer (km²)','Square Mile','Square Foot (ft²)',
+            'Square Inch (in²)','Acre','Hectare (ha)'],
+    toBase: [1, 1e6, 2589988.11, 0.092903, 0.00064516, 4046.856, 10000]
+  },
+  volume: {
+    units: ['Liter (L)','Milliliter (mL)','Gallon (US)','Quart (US)',
+            'Pint (US)','Cup (US)','Fluid Oz (US)','Cubic Meter (m³)'],
+    toBase: [1, 0.001, 3.78541, 0.946353, 0.473176, 0.236588, 0.0295735, 1000]
+  },
+  speed: {
+    units: ['Meter/sec (m/s)','Kilometer/hr (km/h)','Miles/hr (mph)','Knot','Foot/sec (ft/s)'],
+    toBase: [1, 0.277778, 0.44704, 0.514444, 0.3048]
+  },
+  time: {
+    units: ['Second','Minute','Hour','Day','Week','Month (avg)','Year'],
+    toBase: [1, 60, 3600, 86400, 604800, 2629800, 31557600]
+  },
+  data: {
+    units: ['Bit (b)','Byte (B)','Kilobyte (KB)','Megabyte (MB)',
+            'Gigabyte (GB)','Terabyte (TB)','Petabyte (PB)'],
+    toBase: [1, 8, 8192, 8388608, 8589934592, 8796093022208, 9.007e15]
+  }
+};
+
+function buildUnitSelects() {
+  var cat = document.getElementById('u-category').value;
+  var data = UNIT_DATA[cat];
+  var fromSel = document.getElementById('u-from');
+  var toSel = document.getElementById('u-to');
+  fromSel.innerHTML = '';
+  toSel.innerHTML = '';
+  data.units.forEach(function(u, i) {
+    fromSel.innerHTML += '<option value="' + i + '">' + u + '</option>';
+    toSel.innerHTML += '<option value="' + i + '">' + u + '</option>';
+  });
+  // smart defaults
+  var defaults = { length: [6,0], weight: [2,0], temp: [0,1], area: [3,0],
+                   volume: [2,0], speed: [1,2], time: [2,1], data: [4,3] };
+  var d = defaults[cat];
+  if (d) { fromSel.selectedIndex = d[0]; toSel.selectedIndex = d[1]; }
+}
+
+function convertUnit() {
+  var cat = document.getElementById('u-category').value;
+  var data = UNIT_DATA[cat];
+  var amount = parseFloat(document.getElementById('u-amount').value);
+  var fi = parseInt(document.getElementById('u-from').value);
+  var ti = parseInt(document.getElementById('u-to').value);
+  if (isNaN(amount)) { document.getElementById('u-res-val').textContent = '—'; return; }
+
+  var result;
+  if (cat === 'temp') {
+    if (fi === 0 && ti === 1) result = amount * 9/5 + 32;
+    else if (fi === 0 && ti === 2) result = amount + 273.15;
+    else if (fi === 1 && ti === 0) result = (amount - 32) * 5/9;
+    else if (fi === 1 && ti === 2) result = (amount - 32) * 5/9 + 273.15;
+    else if (fi === 2 && ti === 0) result = amount - 273.15;
+    else if (fi === 2 && ti === 1) result = (amount - 273.15) * 9/5 + 32;
+    else result = amount;
+  } else {
+    var base = amount * data.toBase[fi];
+    result = base / data.toBase[ti];
+  }
+
+  var nice;
+  if (Math.abs(result) > 1e12 || (Math.abs(result) < 0.0001 && result !== 0)) {
+    nice = result.toExponential(4);
+  } else {
+    nice = parseFloat(result.toPrecision(8)).toLocaleString('en-IN', { maximumFractionDigits: 6 });
+  }
+
+  document.getElementById('u-res-val').textContent = nice + ' ' + data.units[ti].split('(')[data.units[ti].includes('(') ? 1 : 0].replace(')','');
+  document.getElementById('u-res-label').textContent =
+    amount + ' ' + data.units[fi] + '  =  ' + nice + ' ' + data.units[ti];
+}
+
+function swapUnit() {
+  var f = document.getElementById('u-from');
+  var t = document.getElementById('u-to');
+  var tmp = f.value; f.value = t.value; t.value = tmp;
+  convertUnit();
+}
+
+// ─── INIT ────────────────────────────────────────────────
+buildUnitSelects();
+convertUnit();
+convertCurr();
+</script>
+</body>
+</html>
